@@ -8,11 +8,13 @@ import {
   LATEST_ISSUE,
   LATEST_ISSUE_ID,
   PORTAL_CONTENT,
+  type IndustryTag,
   type NewsDetail,
   type TrendCategory,
   type WeeklyJudgment,
 } from './data';
 import {About, CompetitorDashboard, ExpertInsights, Footer} from './PortalSections';
+import {groupIndustryCategories, INDUSTRY_TAGS} from './industryLayout';
 
 const BlueGradient = () => <div className="fixed inset-0 -z-10 bg-[#f4f7fc]"><div className="absolute top-0 right-0 w-[900px] h-[900px] bg-[#0052D9]/[0.05] rounded-full blur-[140px] -mr-64 -mt-64" /><div className="absolute bottom-0 left-0 w-[700px] h-[700px] bg-indigo-500/[0.04] rounded-full blur-[120px] -ml-32 -mb-32" /></div>;
 
@@ -87,8 +89,21 @@ function RatingStars({rating}: {rating: number}) {
   return <div className="flex items-center gap-0.5">{[1, 2, 3, 4, 5].map((star) => <Icons.Star key={star} className={`w-3.5 h-3.5 text-amber-400 ${star <= rating ? 'fill-amber-400' : ''}`} />)}</div>;
 }
 
+function IndustryTagBadge({tag}: {tag?: IndustryTag}) {
+  const label = INDUSTRY_TAGS.find((item) => item.id === tag)?.title;
+  return label ? <span className="inline-flex shrink-0 rounded-md border border-[#dbe8fc] bg-[#f1f6ff] px-2 py-0.5 text-[10px] font-bold leading-4 text-[#2468ff]">{label}</span> : null;
+}
+
+function IndustryFilters({news, value, onChange}: {news: NewsDetail[]; value: IndustryTag | 'all'; onChange: (value: IndustryTag | 'all') => void}) {
+  return <div role="group" aria-label="行业动态标签" className="mb-7 flex flex-wrap gap-2">{[{id: 'all' as const, title: '全部'}, ...INDUSTRY_TAGS].map((tag) => {
+    const count = tag.id === 'all' ? news.length : news.filter((item) => item.industryTag === tag.id).length;
+    return <button key={tag.id} type="button" aria-pressed={value === tag.id} onClick={() => onChange(tag.id)} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${value === tag.id ? 'border-[#2468ff] bg-[#2468ff] text-white' : 'border-slate-200 bg-white text-slate-500 hover:border-blue-200 hover:text-[#2468ff]'}`}>{tag.title}<span className="text-[10px] opacity-70">{count}</span></button>;
+  })}</div>;
+}
+
 function NewsRating({news}: {news: NewsDetail}) {
   return <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+    <IndustryTagBadge tag={news.industryTag} />
     {news.rating > 0 && <div className="shrink-0" aria-label={`${news.rating}星`}><RatingStars rating={news.rating} /></div>}
     {news.tags?.slice(0, 3).map((tag) => <span key={tag} className="inline-flex rounded-md border border-[#dbe8fc] bg-[#f1f6ff] px-1.5 py-0.5 text-[10px] font-medium leading-4 text-[#5276a6] whitespace-nowrap">{tag}</span>)}
   </div>;
@@ -96,6 +111,11 @@ function NewsRating({news}: {news: NewsDetail}) {
 
 function TrendCard({category, index, onOpen}: {category: TrendCategory; index: number; onOpen: (category: TrendCategory, newsId?: string) => void}) {
   const isPolicy = category.id === 'policy';
+  const isIndustry = category.id === 'industry';
+  const [activeTag, setActiveTag] = useState<IndustryTag | 'all'>('all');
+  const visibleCategory = isIndustry && activeTag !== 'all'
+    ? {...category, news: category.news.filter((item) => item.industryTag === activeTag)}
+    : category;
   return <motion.article id={`cat-${category.id}`} initial={{opacity: 0, y: 20}} whileInView={{opacity: 1, y: 0}} viewport={{once: true}} transition={{delay: index * 0.04}} className="relative overflow-hidden bg-white border border-[#8bb8ff] rounded-[38px] px-7 py-9 md:px-10 md:py-12 lg:px-12 shadow-[0_18px_55px_rgba(52,103,180,0.07)]">
     <div className="pointer-events-none absolute -right-16 -top-20 w-56 h-56 rounded-full bg-[#f7f9fd]" />
     <div className="relative grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] lg:grid-cols-[320px_minmax(0,1fr)] gap-10 md:gap-12 lg:gap-14">
@@ -105,20 +125,22 @@ function TrendCard({category, index, onOpen}: {category: TrendCategory; index: n
         <p className="text-[14px] text-[#617695] font-semibold mt-4 leading-[1.8]">{category.description}</p>
       </div>
       <div className="min-w-0">
+        {isIndustry && <IndustryFilters news={category.news} value={activeTag} onChange={setActiveTag} />}
         <p className="text-[10px] font-bold tracking-[0.08em] text-[#c5d2e5] mb-9">近期要闻回顾</p>
-        {category.news.length ? <div className="space-y-9 md:space-y-10">{category.news.map((news) => <button key={news.id} onClick={() => onOpen(category, news.id)} className="group w-full text-left grid grid-cols-[10px_minmax(0,1fr)] gap-x-3 items-start">
+        {visibleCategory.news.length ? <div className="space-y-9 md:space-y-10">{visibleCategory.news.map((news) => <button key={news.id} onClick={() => onOpen(visibleCategory, news.id)} className="group w-full text-left grid grid-cols-[10px_minmax(0,1fr)] gap-x-3 items-start">
           <span className="w-1.5 h-1.5 bg-[#82bcff] rounded-full mt-1.5" />
           <div className="min-w-0">
             <div className="flex items-center justify-between gap-3"><NewsRating news={news} /><span className="text-[10px] font-medium tracking-[0.06em] text-[#c5d2e5] whitespace-nowrap">{news.date}</span></div>
             <div className="flex items-start gap-3 mt-2"><div className="min-w-0 flex-1"><h4 className="text-[15px] font-bold text-[#17233b] leading-[1.55] group-hover:text-[#2468ff] transition-colors">{news.sourceTitle}</h4><p className="text-[13px] text-[#8aa0be] mt-2 leading-[1.75]">{news.summary}</p></div><Icons.ChevronRight className="w-4 h-4 text-[#dbe5f2] mt-1 shrink-0 group-hover:text-[#2468ff] transition-colors" /></div>
           </div>
-        </button>)}</div> : <p className="p-5 bg-[#f7f9fd] rounded-2xl text-sm text-[#8aa0be] font-bold">本期该栏目未发现达到正式候选标准的新情报。</p>}
+        </button>)}</div> : <p role={isIndustry ? 'status' : undefined} className="p-5 bg-[#f7f9fd] rounded-2xl text-sm text-[#8aa0be] font-bold">{isIndustry ? (activeTag === 'all' ? '本期暂无行业动态' : `本期暂无${INDUSTRY_TAGS.find((tag) => tag.id === activeTag)?.title}情报`) : '本期该栏目未发现达到正式候选标准的新情报。'}</p>}
       </div>
     </div>
   </motion.article>;
 }
 
 function DetailRows({news, categoryId}: {news: NewsDetail; categoryId: string}) {
+  categoryId = news.sourceCategoryId ?? categoryId;
   const labels = categoryId === 'policy' ? ['政策方向', '核心内容', '趋势分析', '对丰行的启示'] : categoryId === 'market-opportunity' ? ['信息类型 / 项目主体', '趋势或机会内容', '业务痛点 / 建设任务', '丰行契合点 / 可跟进点'] : categoryId === 'funding' ? ['机会类型 / 牵头主体', '涉及地区 / 行业', '战略信号', '可跟进点'] : categoryId === 'competitor' ? ['动态类别', '核心内容', '战略意义', '对丰行的启示'] : categoryId === 'market' ? ['客户行业', '需求变化', '业务痛点', '丰行契合点'] : ['技术 / 能力方向', '核心变化', '应用场景', '能力启示'];
   const values = [news.eventProperty, news.coreFacts, news.strategicSignal, news.businessConnection];
   return <div className="grid grid-cols-1 gap-3">{labels.map((label, index) => values[index] && <div key={label} className="grid md:grid-cols-[150px_1fr] border border-slate-100 rounded-xl overflow-hidden"><div className="bg-slate-50 p-4 text-xs font-black text-slate-500">{label}</div><div className="p-4 text-sm text-slate-700 leading-relaxed prose prose-sm max-w-none"><ReactMarkdown remarkPlugins={[remarkGfm]}>{values[index]}</ReactMarkdown></div></div>)}</div>;
@@ -166,15 +188,17 @@ export default function App() {
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(0);
   const displayIssue = HISTORICAL_ISSUES.find((issue) => issue.issueId === selectedDate) ?? LATEST_ISSUE;
+  const displayCategories = groupIndustryCategories(displayIssue.categories, displayIssue.date);
 
   useEffect(() => {setLiked(localStorage.getItem('isLiked') === 'true'); setLikes(Number(localStorage.getItem('localLikes') || 0));}, []);
   const like = () => {if (liked) return; const next = likes + 1; setLikes(next); setLiked(true); localStorage.setItem('isLiked', 'true'); localStorage.setItem('localLikes', String(next));};
   const openDetail = (category: TrendCategory, newsId?: string) => {setSelectedCategory(category); setActiveNewsId(newsId ?? null);};
+  const selectIssue = (id: string) => {setSelectedCategory(null); setActiveNewsId(null); setPortalPanel(null); setSelectedDate(id);};
 
   return <div className="min-h-screen font-sans selection:bg-[#0052D9]/30"><BlueGradient /><button onClick={() => setHistoryOpen(true)} className="fixed left-0 top-1/2 -translate-y-1/2 z-40 bg-white border border-l-0 border-slate-200 px-3 py-10 rounded-r-3xl shadow-2xl flex flex-col items-center gap-4 hover:bg-[#0052D9] group"><Icons.History className="w-5 h-5 text-slate-400 group-hover:text-white" /><span className="[writing-mode:vertical-lr] text-[10px] font-black text-slate-500 tracking-[0.3em] group-hover:text-white">历史期刊</span></button>
-    <Navbar categories={displayIssue.categories} title={displayIssue.title} onHistory={() => setHistoryOpen(true)} onOpenPanel={setPortalPanel} liked={liked} likes={likes} onLike={like} />
-    <main><Header displayDate={displayIssue.displayDate} /><WeeklyMainJudgment judgment={displayIssue.weeklyJudgment} /><section className="max-w-7xl mx-auto px-4 md:px-8 pb-32"><div className="mb-12"><h2 className="text-3xl font-extrabold text-slate-900 mb-5 flex items-center gap-3 font-display"><Icons.Cpu className="text-[#2468ff] w-8 h-8" />{PORTAL_CONTENT.site.focus_title}</h2><div className="w-16 h-1 bg-[#2468ff] rounded-full" /></div><div className="grid grid-cols-1 gap-10 max-w-6xl">{displayIssue.categories.map((category, index) => <TrendCard key={category.id} category={category} index={index} onOpen={openDetail} />)}</div></section><About content={PORTAL_CONTENT.about} /></main>
+    <Navbar categories={displayCategories} title={displayIssue.title} onHistory={() => setHistoryOpen(true)} onOpenPanel={setPortalPanel} liked={liked} likes={likes} onLike={like} />
+    <main><Header displayDate={displayIssue.displayDate} /><WeeklyMainJudgment judgment={displayIssue.weeklyJudgment} /><section className="max-w-7xl mx-auto px-4 md:px-8 pb-32"><div className="mb-12"><h2 className="text-3xl font-extrabold text-slate-900 mb-5 flex items-center gap-3 font-display"><Icons.Cpu className="text-[#2468ff] w-8 h-8" />{PORTAL_CONTENT.site.focus_title}</h2><div className="w-16 h-1 bg-[#2468ff] rounded-full" /></div><div className="grid grid-cols-1 gap-10 max-w-6xl">{displayCategories.map((category, index) => <TrendCard key={category.id === 'industry' ? `${displayIssue.issueId}-${category.id}` : category.id} category={category} index={index} onOpen={openDetail} />)}</div></section><About content={PORTAL_CONTENT.about} /></main>
     <PortalDialog panel={portalPanel} onClose={() => setPortalPanel(null)} />
-    <CategoryDetail category={selectedCategory} activeNewsId={activeNewsId} onClose={() => {setSelectedCategory(null); setActiveNewsId(null);}} /><HistorySidebar open={historyOpen} selected={selectedDate} onClose={() => setHistoryOpen(false)} onSelect={setSelectedDate} /><Footer content={PORTAL_CONTENT.site} />
+    <CategoryDetail category={selectedCategory} activeNewsId={activeNewsId} onClose={() => {setSelectedCategory(null); setActiveNewsId(null);}} /><HistorySidebar open={historyOpen} selected={selectedDate} onClose={() => setHistoryOpen(false)} onSelect={selectIssue} /><Footer content={PORTAL_CONTENT.site} />
   </div>;
 }

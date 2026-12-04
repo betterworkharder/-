@@ -5,8 +5,12 @@ export interface NewsLink {
   url: string;
 }
 
+export type IndustryTag = 'competitive' | 'demand' | 'project' | 'technology';
+
 export interface NewsDetail {
   id: string;
+  sourceCategoryId?: string;
+  industryTag?: IndustryTag;
   sourceTitle: string;
   sourceUrl: string;
   sourceLabel?: string;
