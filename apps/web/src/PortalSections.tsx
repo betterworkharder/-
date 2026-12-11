@@ -93,7 +93,7 @@ export function CompetitorDashboard({content}: {content: PortalContent['competit
             ))}
           </div>
         </div>
-        <span className="text-[10px] text-slate-400 font-bold bg-slate-50 px-3 py-2 rounded-md border border-slate-100 h-fit">{content.source_note}</span>
+        <span className="text-[10px] text-slate-400 font-bold bg-slate-50 px-3 py-2 rounded-md border border-slate-100 h-fit md:max-w-xl">{content.source_note}</span>
       </div>
       <div className="overflow-x-auto rounded-[32px] border border-slate-100 shadow-sm overflow-hidden">
         <table className="w-full text-left border-collapse bg-white whitespace-nowrap">
@@ -107,14 +107,20 @@ export function CompetitorDashboard({content}: {content: PortalContent['competit
             {content.groups.flatMap((group) => group.companies.map((company, companyIndex) => (
               <tr key={`${group.category}-${company.name}`} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
                 {companyIndex === 0 && <td rowSpan={group.companies.length} className="p-6 font-black text-slate-900 bg-slate-50/80 border-r border-slate-100 align-middle w-40 whitespace-normal text-xs leading-relaxed">{group.category}</td>}
-                <td className="p-6"><span className="font-black text-slate-900 block">{company.name}</span><span className="text-[9px] font-bold text-slate-400 font-mono">{company.code}</span></td>
+                <td className="p-6">
+                  <span className="font-black text-slate-900 block">{company.name}</span>
+                  <span className="text-[9px] font-bold text-slate-400 font-mono block whitespace-normal max-w-64">{company.code}</span>
+                  {company.disclosure_note && <p className="mt-2 text-[10px] leading-relaxed text-slate-500 whitespace-normal min-w-52 max-w-64">{company.disclosure_note}</p>}
+                  {company.sources && <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 max-w-64 whitespace-normal">{company.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0052D9] hover:underline">{source.label}<Icons.ExternalLink className="w-3 h-3 shrink-0" /></a>)}</div>}
+                </td>
                 <td className="p-6 text-center"><span className="px-3 py-1 rounded-full text-[10px] font-black bg-slate-100 text-slate-700 border border-slate-200">{company.status}</span></td>
-                {activeTab.metrics.map((metric) => <td key={metric.key} className={`p-6 font-bold text-center ${metric.highlight ? 'text-[#0052D9] bg-[#0052D9]/5' : 'text-slate-600'}`}>{company.values[activeTab.id]?.[metric.key] ?? '-'}</td>)}
+                {activeTab.metrics.map((metric) => <td key={metric.key} title={company.metric_notes?.[activeTab.id]?.[metric.key]} className={`p-6 font-bold text-center ${metric.highlight ? 'text-[#0052D9] bg-[#0052D9]/5' : 'text-slate-600'}`}>{company.values[activeTab.id]?.[metric.key] ?? '-'}</td>)}
               </tr>
             )))}
           </tbody>
         </table>
       </div>
+      {content.methodology_notes && <div className="mt-5 space-y-2 text-xs leading-relaxed text-slate-500">{content.methodology_notes.map((note) => <p key={note}>{note}</p>)}</div>}
     </section>
   );
 }

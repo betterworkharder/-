@@ -1,7 +1,20 @@
 {
   "schema_version": 1,
-  "latest_issue_id": "2026-12-04",
+  "latest_issue_id": "2026-12-11",
   "issues": [
+    {
+      "issue_id": "2026-12-11",
+      "issue_date": "2026-12-11",
+      "display_date": "2026.12.11",
+      "title": "2026年12月11日刊",
+      "category_counts": {
+        "policy": 4,
+        "competitor": 3,
+        "market-opportunity": 1,
+        "tech": 0
+      },
+      "content_hash": "af2217f16b06cd1d8eb381937a3ad16007342d5687f7496bbd83bacf571da575"
+    },
     {
       "issue_id": "2026-12-04",
       "issue_date": "2026-12-04",
@@ -305,5 +318,5 @@
       "content_hash": "c307b6f43568c5e930d6b25cc8e308aea9444c6767103f0c09bfad7642d7d51f"
     }
   ],
-  "content_hash": "e0d895218831450e1f305353f808505d14c3684d9fea8ba77b03dbfb6db7ca13"
+  "content_hash": "acc9e61a89ba61d59ae782d4123e2b5e01025e3a610dbe928625755a3913fd62"
 }

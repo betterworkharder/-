@@ -98,6 +98,9 @@ export interface DashboardCompany {
   status: string;
   code: string;
   values: Record<string, Record<string, string>>;
+  disclosure_note?: string;
+  sources?: PortalLink[];
+  metric_notes?: Record<string, Record<string, string>>;
 }
 
 export interface PortalContent {
@@ -118,6 +121,7 @@ export interface PortalContent {
     title: string;
     subtitle: string;
     source_note: string;
+    methodology_notes?: string[];
     tabs: DashboardTab[];
     groups: Array<{category: string; companies: DashboardCompany[]}>;
   };

@@ -21,9 +21,9 @@ function industryTag(news: NewsDetail, sourceCategoryId: string): IndustryTag | 
   return undefined;
 }
 
-/** This reading change applies only to the requested issue; source data stays intact. */
+/** Use the established policy/industry reading format from this issue onward. */
 export function groupIndustryCategories(categories: TrendCategory[], issueDate: string): TrendCategory[] {
-  if (issueDate !== '2026-12-04' || categories.length === 0) return categories;
+  if (issueDate < '2026-12-04' || categories.length === 0) return categories;
   if (categories.some((category) => category.id === 'industry')
     && categories.every((category) => category.id === 'policy' || category.id === 'industry')) {
     return categories;
